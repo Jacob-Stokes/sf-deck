@@ -6,6 +6,11 @@ project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Security
+
+- Build with Go 1.26.11 to fix GO-2026-6859 in the standard library's HTTP
+  package.
+
 ## [0.1.10] - 2026-11-02
 
 ### Security
