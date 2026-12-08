@@ -34,23 +34,6 @@ func safeToOpenTargetURL(raw string, allowBrowserExtension bool) error {
 	return fmt.Errorf("refusing to open unsupported URL: %q", raw)
 }
 
-// sameHost reports whether two URLs share the same host (case-
-// insensitive). Used to confirm an org-returned frontdoor URL points
-// at the instance we actually authenticated to before opening a
-// browser at it. A parse failure on either side returns false (fail
-// closed — fall back to the known-good direct URL).
-func sameHost(a, b string) bool {
-	ua, err := neturl.Parse(a)
-	if err != nil {
-		return false
-	}
-	ub, err := neturl.Parse(b)
-	if err != nil {
-		return false
-	}
-	return ua.Host != "" && strings.EqualFold(ua.Host, ub.Host)
-}
-
 // openInBrowserCmd opens a specific OpenTarget in the user's default
 // browser. Two auth modes (settings.OpenAuth):
 //
@@ -137,16 +120,8 @@ func (m Model) openInBrowserCmdWith(o sf.Org, t sf.OpenTarget, browserOverride s
 		instanceURL := o.InstanceURL
 		return func() tea.Msg {
 			if mode == "frontdoor" {
-				// Network call — runs on this tea.Cmd goroutine, not
-				// the Update loop. One-time URL; safe in history.
 				if u, err := sf.SingleAccessURL(alias, path); err == nil {
-					// frontdoor_uri is returned verbatim from the org's
-					// HTTP response. Verify it points at the SAME host we
-					// authenticated to before opening a browser at it —
-					// a compromised org could otherwise redirect the
-					// login handoff to an attacker's site. On mismatch,
-					// fall back to the known-good direct URL.
-					if sameHost(u, instanceURL) {
+					if sf.ValidFrontdoorURL(instanceURL, u) {
 						return launchResult(u)
 					}
 				}

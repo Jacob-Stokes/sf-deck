@@ -44,6 +44,16 @@ func validateSalesforceInstanceURL(raw string) (*url.URL, error) {
 	return u, nil
 }
 
+// ValidFrontdoorURL checks a one-time browser login link against the expected org.
+func ValidFrontdoorURL(instanceURL, link string) bool {
+	origin, err := validateSalesforceInstanceURL(instanceURL)
+	if err != nil || origin.Hostname() == "" {
+		return false
+	}
+	target, err := url.Parse(link)
+	return err == nil && target.User == nil && sameOrigin(origin, target)
+}
+
 func sameOriginRedirectPolicy(origin *url.URL) func(*http.Request, []*http.Request) error {
 	return func(req *http.Request, via []*http.Request) error {
 		if len(via) >= 10 {

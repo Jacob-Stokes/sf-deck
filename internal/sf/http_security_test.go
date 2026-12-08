@@ -9,6 +9,33 @@ import (
 	"testing"
 )
 
+func TestValidFrontdoorURL(t *testing.T) {
+	const org = "https://org.example.test"
+	for _, tc := range []struct {
+		name, instance, link string
+		want                 bool
+	}{
+		{"same origin", org, org + "/login?code=example", true},
+		{"explicit default port", org, "https://ORG.example.test:443/login", true},
+		{"same custom port", org + ":8443", org + ":8443/login", true},
+		{"http downgrade", org, "http://org.example.test/login", false},
+		{"http on port 443", org, "http://org.example.test:443/login", false},
+		{"other host", org, "https://other.example.test/login", false},
+		{"other port", org, org + ":8443/login", false},
+		{"userinfo", org, "https://user@org.example.test/login", false},
+		{"relative", org, "/login", false},
+		{"scheme relative", org, "//org.example.test/login", false},
+		{"malformed", org, "https://%", false},
+		{"insecure instance", "http://org.example.test", "http://org.example.test/login", false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := ValidFrontdoorURL(tc.instance, tc.link); got != tc.want {
+				t.Errorf("ValidFrontdoorURL() = %t, want %t", got, tc.want)
+			}
+		})
+	}
+}
+
 func TestAuthenticatedHTTPClientRejectsUnsafeInstanceURLs(t *testing.T) {
 	for _, raw := range []string{
 		"http://example.test",
