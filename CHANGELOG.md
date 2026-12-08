@@ -6,10 +6,19 @@ project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.1.11] - 2026-12-08
+
 ### Security
 
+- Only open a one-time Salesforce browser login link when it uses HTTPS,
+  matches the org's hostname and port, and contains no user information.
+  Otherwise, open the ordinary org page without the login code.
 - Build with Go 1.26.11 to fix GO-2026-6859 in the standard library's HTTP
   package.
+
+### Changed
+
+- Update Bubble Tea to 2.1.1 and SQLite to 1.64.0.
 
 ## [0.1.10] - 2026-11-02
 
@@ -233,7 +242,8 @@ Or download a binary from the
 See the [documentation](https://sfdeck.dev/docs/) for
 feature-specific limitations.
 
-[Unreleased]: https://github.com/Jacob-Stokes/sf-deck/compare/v0.1.10...HEAD
+[Unreleased]: https://github.com/Jacob-Stokes/sf-deck/compare/v0.1.11...HEAD
+[0.1.11]: https://github.com/Jacob-Stokes/sf-deck/compare/v0.1.10...v0.1.11
 [0.1.10]: https://github.com/Jacob-Stokes/sf-deck/releases/tag/v0.1.10
 [0.1.9]: https://github.com/Jacob-Stokes/sf-deck/compare/v0.1.8...v0.1.9
 [0.1.8]: https://github.com/Jacob-Stokes/sf-deck/compare/v0.1.7...v0.1.8
